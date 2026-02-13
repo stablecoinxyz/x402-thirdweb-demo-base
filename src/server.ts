@@ -100,13 +100,18 @@ app.get("/paid", async (req, res) => {
     }
 
     if (result.status === 200) {
-      console.log("  payment receipt:", JSON.stringify(result.paymentReceipt, null, 2));
+      const receipt = result.paymentReceipt as Record<string, unknown>;
+      console.log("  payment receipt:", JSON.stringify(receipt, null, 2));
+
+      const payer = receipt.payer as string;
+
       for (const [key, value] of Object.entries(result.responseHeaders)) {
         res.setHeader(key, value);
       }
       res.json({
-        data: "This is premium content paid with SBC on Base!",
-        receipt: result.paymentReceipt,
+        data: "This is premium content paid with SBC on Base Sepolia!",
+        receipt,
+        explorer: `https://sepolia.basescan.org/address/${payer}#tokentxns`,
       });
     } else {
       res.status(result.status);

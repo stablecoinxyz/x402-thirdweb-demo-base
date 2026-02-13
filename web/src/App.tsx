@@ -53,11 +53,29 @@ function PaymentDemo() {
         </div>
       )}
 
-      {data != null && (
-        <div className="result success">
-          <pre>{JSON.stringify(data as Record<string, unknown>, null, 2)}</pre>
-        </div>
-      )}
+      {data != null && (() => {
+        const d = data as Record<string, unknown>;
+        const receipt = d.receipt as Record<string, unknown> | undefined;
+        const explorer = d.explorer as string | undefined;
+        return (
+          <div className="result success">
+            <p><strong>{d.data as string}</strong></p>
+            {receipt && (
+              <p className="receipt-detail">
+                Payer: {receipt.payer as string}<br />
+                Network: {receipt.network as string}
+              </p>
+            )}
+            {explorer && (
+              <p>
+                <a href={explorer} target="_blank" rel="noopener noreferrer" className="explorer-link">
+                  View token transfers on BaseScan
+                </a>
+              </p>
+            )}
+          </div>
+        );
+      })()}
     </main>
   );
 }
