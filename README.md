@@ -1,0 +1,177 @@
+# x402 Thirdweb Demo: SBC on Base
+
+Pay for API access with [SBC](https://basescan.org/token/0xfdcC3dd6671eaB0709A4C0f3F53De9a333d80798) (Stable Coin) on Base using the [x402 protocol](https://portal.thirdweb.com/x402) and [thirdweb's hosted facilitator](https://portal.thirdweb.com/x402/facilitator).
+
+## What is x402?
+
+x402 turns the HTTP `402 Payment Required` status code into an actual payment flow:
+
+1. Client requests a paid endpoint
+2. Server responds with `402` + payment requirements (token, amount, chain)
+3. Client signs an ERC-2612 permit and retries with the signature
+4. Server forwards the signature to the facilitator, which settles on-chain
+5. Client gets the content
+
+The thirdweb facilitator handles all the on-chain settlement so you don't have to run your own infrastructure.
+
+## What's in this repo
+
+| Script | What it does |
+|--------|-------------|
+| `npm run probe` | Checks if the thirdweb facilitator supports SBC on Base |
+| `npm run server` | Express server with a paid endpoint (0.01 SBC per request) |
+| `npm run client` | CLI client that auto-pays the server using a private key |
+
+## Prerequisites
+
+- Node.js 18+
+- A [thirdweb account](https://thirdweb.com/dashboard) with a secret key
+- A [server wallet](https://portal.thirdweb.com/engine/features/server-wallets) created in the thirdweb dashboard
+- SBC tokens on Base (for the client/payer wallet)
+
+## Quick Start
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Set up environment
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` with your values:
+
+```bash
+# Get this from https://thirdweb.com/dashboard/settings/api-keys
+THIRDWEB_SECRET_KEY=your-secret-key
+
+# Create a server wallet at https://thirdweb.com/dashboard/engine
+SERVER_WALLET_ADDRESS=0x...
+
+# Where payments go (defaults to SERVER_WALLET_ADDRESS if not set)
+MERCHANT_ADDRESS=0x...
+
+# Private key of the wallet that will pay (only needed for the client)
+CLIENT_PRIVATE_KEY=0x...
+```
+
+### 3. Check SBC support
+
+Run the probe to verify the facilitator supports SBC on Base:
+
+```bash
+npm run probe
+```
+
+You should see output confirming SBC is recognized with `primaryType: "Permit"` and 18 decimals.
+
+### 4. Start the server
+
+```bash
+npm run server
+```
+
+This starts an Express server on port 3002 with two endpoints:
+
+- `GET /` - Free health check
+- `GET /paid` - Returns premium content, costs 0.01 SBC
+
+### 5. Make a paid request
+
+In a separate terminal:
+
+```bash
+npm run client
+```
+
+The client will:
+1. Hit the free endpoint (works normally)
+2. Hit the paid endpoint, get a `402`, sign a permit, retry with payment, and get the content
+
+## How It Works
+
+### Server side
+
+The server uses `settlePayment()` from the thirdweb SDK. When a request hits `/paid`:
+
+- No payment header? Returns `402` with payment requirements
+- Has payment header? Forwards it to the thirdweb facilitator for on-chain settlement
+- Settlement confirmed? Returns the content
+
+The price is configured as a custom ERC-20 token amount:
+
+```typescript
+price: {
+  amount: "10000000000000000", // 0.01 SBC (18 decimals)
+  asset: {
+    address: "0xfdcC3dd6671eaB0709A4C0f3F53De9a333d80798",
+    decimals: 18,
+    eip712: {
+      name: "Stable Coin",
+      version: "1",
+      primaryType: "Permit",
+    },
+  },
+}
+```
+
+### Client side
+
+The client wraps `fetch` with `wrapFetchWithPayment()` which automatically:
+
+1. Detects `402` responses
+2. Parses the payment requirements from the response
+3. Signs an ERC-2612 permit using the payer's private key
+4. Retries the request with the signed payment header
+
+### Payment flow diagram
+
+```
+Client                    Server                   Thirdweb Facilitator       Base
+  |                         |                              |                    |
+  |--- GET /paid ---------->|                              |                    |
+  |<-- 402 + requirements --|                              |                    |
+  |                         |                              |                    |
+  | [sign ERC-2612 permit]  |                              |                    |
+  |                         |                              |                    |
+  |--- GET /paid + sig ---->|                              |                    |
+  |                         |--- verify + settle --------->|                    |
+  |                         |                              |--- permit() ------>|
+  |                         |                              |--- transferFrom -->|
+  |                         |<-- settlement receipt -------|                    |
+  |<-- 200 + content -------|                              |                    |
+```
+
+## SBC Token Details
+
+| Property | Value |
+|----------|-------|
+| Name | Stable Coin |
+| Address | `0xfdcC3dd6671eaB0709A4C0f3F53De9a333d80798` |
+| Chain | Base (8453) |
+| Decimals | 18 |
+| Permit | ERC-2612 (EIP-712 domain version "1") |
+
+## Adapting for Other Tokens
+
+Any ERC-20 token that supports ERC-2612 `permit()` will work. Change the values in `src/constants.ts`:
+
+```typescript
+export const SBC_TOKEN_ADDRESS = "0xYourTokenAddress";
+export const SBC_DECIMALS = 18; // your token's decimals
+export const SBC_TOKEN_NAME = "Your Token Name"; // must match the on-chain EIP-712 domain name
+```
+
+To find your token's EIP-712 domain name, check the contract's `name()` function:
+
+```bash
+cast call 0xYourTokenAddress "name()(string)" --rpc-url https://mainnet.base.org
+```
+
+## License
+
+ISC
