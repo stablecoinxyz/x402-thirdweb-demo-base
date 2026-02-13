@@ -9,7 +9,7 @@
 import "dotenv/config";
 import { createThirdwebClient } from "thirdweb";
 import { facilitator } from "thirdweb/x402";
-import { base } from "thirdweb/chains";
+import { baseSepolia } from "thirdweb/chains";
 import { SBC_TOKEN_ADDRESS, SBC_DECIMALS, SBC_TOKEN_NAME, BASE_CHAIN_ID } from "./constants.js";
 
 const secretKey = process.env.THIRDWEB_SECRET_KEY;
@@ -62,7 +62,7 @@ async function probe() {
     const result = await tw402.accepts({
       resourceUrl: "https://example.com/test",
       method: "GET",
-      network: base,
+      network: baseSepolia,
       price: {
         amount: (BigInt(10) ** BigInt(SBC_DECIMALS)).toString(), // 1 SBC
         asset: {
