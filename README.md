@@ -1,6 +1,6 @@
-# x402 Thirdweb Demo: SBC on Base Sepolia
+# x402 Thirdweb Demo: SBC on Base
 
-Pay for API access with [SBC](https://sepolia.basescan.org/token/0xf9FB20B8E097904f0aB7d12e9DbeE88f2dcd0F16) (Stable Coin) on Base Sepolia using the [x402 protocol](https://portal.thirdweb.com/x402) and [thirdweb's hosted facilitator](https://portal.thirdweb.com/x402/facilitator).
+Pay for API access with [SBC](https://basescan.org/token/0xfdcC3dd6671eaB0709A4C0f3F53De9a333d80798) (Stable Coin) on Base using the [x402 protocol](https://portal.thirdweb.com/x402) and [thirdweb's hosted facilitator](https://portal.thirdweb.com/x402/facilitator).
 
 ## What is x402?
 
@@ -18,7 +18,7 @@ The thirdweb facilitator handles all the on-chain settlement so you don't have t
 
 | Script | What it does |
 |--------|-------------|
-| `npm run probe` | Checks if the thirdweb facilitator supports SBC on Base Sepolia |
+| `npm run probe` | Checks if the thirdweb facilitator supports SBC on Base |
 | `npm run server` | Express server with a paid endpoint (0.01 SBC per request) |
 | `npm run client` | CLI client that auto-pays the server using a private key |
 | `cd web && npm run dev` | Visual web demo - connect wallet, click to pay |
@@ -29,7 +29,7 @@ The thirdweb facilitator handles all the on-chain settlement so you don't have t
 - A [thirdweb account](https://thirdweb.com/dashboard) with a secret key
 - A [server wallet](https://portal.thirdweb.com/engine/features/server-wallets) created in the thirdweb dashboard
 - A vault access token for the server wallet
-- SBC tokens on Base Sepolia (for the client/payer wallet) - get from [SBC Faucet](https://dashboard.stablecoin.xyz/faucet)
+- SBC tokens on Base (for the client/payer wallet)
 
 ## Quick Start
 
@@ -66,13 +66,13 @@ CLIENT_PRIVATE_KEY=0x...
 
 ### 3. Check SBC support
 
-Run the probe to verify the facilitator supports SBC on Base Sepolia:
+Run the probe to verify the facilitator supports SBC on Base:
 
 ```bash
 npm run probe
 ```
 
-You should see output confirming SBC is recognized with `primaryType: "Permit"` and 6 decimals.
+You should see output confirming SBC is recognized with `primaryType: "Permit"` and 18 decimals.
 
 ### 4. Start the server
 
@@ -111,10 +111,10 @@ The price is configured as a custom ERC-20 token amount:
 
 ```typescript
 price: {
-  amount: "10000", // 0.01 SBC (6 decimals)
+  amount: "10000000000000000", // 0.01 SBC (18 decimals)
   asset: {
-    address: "0xf9FB20B8E097904f0aB7d12e9DbeE88f2dcd0F16",
-    decimals: 6,
+    address: "0xfdcC3dd6671eaB0709A4C0f3F53De9a333d80798",
+    decimals: 18,
     eip712: {
       name: "Stable Coin",
       version: "1",
@@ -136,7 +136,7 @@ The client wraps `fetch` with `wrapFetchWithPayment()` which automatically:
 ### Payment flow diagram
 
 ```
-Client                    Server                   Thirdweb Facilitator       Base Sepolia
+Client                    Server                   Thirdweb Facilitator       Base
   |                         |                              |                    |
   |--- GET /paid ---------->|                              |                    |
   |<-- 402 + requirements --|                              |                    |
@@ -156,9 +156,9 @@ Client                    Server                   Thirdweb Facilitator       Ba
 | Property | Value |
 |----------|-------|
 | Name | Stable Coin |
-| Address | `0xf9FB20B8E097904f0aB7d12e9DbeE88f2dcd0F16` |
-| Chain | Base Sepolia (84532) |
-| Decimals | 6 |
+| Address | `0xfdcC3dd6671eaB0709A4C0f3F53De9a333d80798` |
+| Chain | Base (8453) |
+| Decimals | 18 |
 | Permit | ERC-2612 (EIP-712 domain version "1") |
 
 ## Adapting for Other Tokens
@@ -174,7 +174,7 @@ export const SBC_TOKEN_NAME = "Your Token Name"; // must match the on-chain EIP-
 To find your token's EIP-712 domain name, check the contract's `name()` function:
 
 ```bash
-cast call 0xYourTokenAddress "name()(string)" --rpc-url https://sepolia.base.org
+cast call 0xYourTokenAddress "name()(string)" --rpc-url https://mainnet.base.org
 ```
 
 ## Web Demo
@@ -207,7 +207,7 @@ cd web && npm run dev
 
 Open http://localhost:5173 and:
 
-1. Click **Connect Wallet** (MetaMask, Coinbase, etc. on Base Sepolia)
+1. Click **Connect Wallet** (MetaMask, Coinbase, etc. on Base)
 2. Click **Get Premium Content**
 3. Sign the ERC-2612 permit in your wallet
 4. See the response + settlement receipt

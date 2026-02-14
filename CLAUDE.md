@@ -60,9 +60,9 @@ Defined in `.env` (see `.env.example`):
 ## Key Token Config
 
 SBC token is configured in both `src/constants.ts` and `web/src/constants.ts`:
-- Address: `0xf9FB20B8E097904f0aB7d12e9DbeE88f2dcd0F16`
-- Decimals: 6
-- Chain: Base Sepolia (chain ID 84532)
+- Address: `0xfdcC3dd6671eaB0709A4C0f3F53De9a333d80798`
+- Decimals: 18
+- Chain: Base (chain ID 8453)
 - Payment amount: 0.01 SBC (10,000 raw units)
 
 ## Tech Stack
