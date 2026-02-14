@@ -11,7 +11,7 @@ import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import { createThirdwebClient } from "thirdweb";
 import { settlePayment, facilitator } from "thirdweb/x402";
-import { baseSepolia } from "thirdweb/chains";
+import { base } from "thirdweb/chains";
 import { SBC_TOKEN_ADDRESS, SBC_DECIMALS, SBC_TOKEN_NAME } from "./constants.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -77,7 +77,7 @@ app.get("/paid", async (req, res) => {
       method: "GET",
       paymentData,
       payTo: merchantAddress,
-      network: baseSepolia,
+      network: base,
       price: {
         amount: (BigInt(10) ** BigInt(SBC_DECIMALS - 2)).toString(), // 0.01 SBC
         asset: {
@@ -109,9 +109,9 @@ app.get("/paid", async (req, res) => {
         res.setHeader(key, value);
       }
       res.json({
-        data: "This is premium content paid with SBC on Base Sepolia!",
+        data: "This is premium content paid with SBC on Base!",
         receipt,
-        explorer: `https://sepolia.basescan.org/address/${payer}#tokentxns`,
+        explorer: `https://basescan.org/address/${payer}#tokentxns`,
       });
     } else {
       res.status(result.status);
@@ -131,7 +131,7 @@ app.listen(PORT, () => {
   console.log(`x402 thirdweb demo server running on http://localhost:${PORT}`);
   console.log(`  SBC token: ${SBC_TOKEN_ADDRESS}`);
   console.log(`  Merchant:  ${merchantAddress}`);
-  console.log(`  Network:   Base Sepolia (84532)`);
+  console.log(`  Network:   Base (8453)`);
   console.log(`\nEndpoints:`);
   console.log(`  GET /      - Free health check`);
   console.log(`  GET /paid  - Requires 0.01 SBC payment`);

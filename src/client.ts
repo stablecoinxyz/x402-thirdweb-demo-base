@@ -7,7 +7,7 @@
  */
 import "dotenv/config";
 import { createThirdwebClient } from "thirdweb";
-import { baseSepolia } from "thirdweb/chains";
+import { base } from "thirdweb/chains";
 import { privateKeyToAccount } from "thirdweb/wallets";
 import { wrapFetchWithPayment } from "thirdweb/x402";
 import type { Wallet, Account } from "thirdweb/wallets";
@@ -47,7 +47,7 @@ function createCliWallet(account: Account, chain: Chain): Wallet {
   };
 }
 
-const wallet = createCliWallet(account, baseSepolia);
+const wallet = createCliWallet(account, base);
 const SERVER_URL = process.env.SERVER_URL || "http://localhost:3002";
 
 async function main() {

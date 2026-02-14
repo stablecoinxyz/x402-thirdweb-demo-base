@@ -5,7 +5,7 @@ import {
   useFetchWithPayment,
   useActiveWallet,
 } from "thirdweb/react";
-import { baseSepolia } from "thirdweb/chains";
+import { base } from "thirdweb/chains";
 import { THIRDWEB_CLIENT_ID, SBC_DECIMALS } from "./constants";
 
 const client = createThirdwebClient({ clientId: THIRDWEB_CLIENT_ID });
@@ -32,7 +32,7 @@ function PaymentDemo() {
           <li>Facilitator settles on-chain</li>
           <li>You get the content</li>
         </ol>
-        <p className="cost">Cost: 0.01 SBC on Base Sepolia</p>
+        <p className="cost">Cost: 0.01 SBC on Base</p>
       </section>
 
       {!wallet ? (
@@ -86,7 +86,7 @@ export default function App() {
       <div className="app">
         <header>
           <h1>SBC x402 Demo</h1>
-          <ConnectButton client={client} chain={baseSepolia} />
+          <ConnectButton client={client} chain={base} />
         </header>
         <PaymentDemo />
       </div>

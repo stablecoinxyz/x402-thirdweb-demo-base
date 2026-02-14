@@ -1,5 +1,5 @@
-// SBC token on Base Sepolia
-export const SBC_TOKEN_ADDRESS = "0xf9FB20B8E097904f0aB7d12e9DbeE88f2dcd0F16" as const;
-export const SBC_DECIMALS = 6;
+// SBC token on Base
+export const SBC_TOKEN_ADDRESS = "0xfdcC3dd6671eaB0709A4C0f3F53De9a333d80798" as const;
+export const SBC_DECIMALS = 18;
 export const SBC_TOKEN_NAME = "Stable Coin";
-export const BASE_CHAIN_ID = 84532;
+export const BASE_CHAIN_ID = 8453;
